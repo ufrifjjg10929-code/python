@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travel Splitter 旅遊分帳</title>
+<style>
+:root{--bg:#f2f9ff;--card:#fff;--ink:#1f2d3d;--mute:#6b7c8f;--blue:#2f80ed;--blue2:#e3f0ff;--mint:#27ae9a;--mint2:#dff6f1;--orange:#f2994a;--orange2:#fff0e0;--red:#eb5757;--line:#e3ebf3;--r:16px}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding-bottom:70px}
+h1,h2,h3{margin:0 0 8px}h2{font-size:18px}h3{font-size:15px;color:var(--mute)}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+.top{background:linear-gradient(120deg,var(--blue),var(--mint));color:#fff;padding:10px 12px;position:sticky;top:0;z-index:20}
+.top .in{max-width:960px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top b{font-size:17px}.top .sp{flex:1}.sync{font-size:12px;opacity:.95}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;max-width:960px;margin:0 auto}
+.nav button{white-space:nowrap;border:0;background:#fff;border-radius:20px;padding:7px 14px;color:var(--ink);cursor:pointer;box-shadow:0 1px 3px #0001}
+.nav button.on{background:var(--blue);color:#fff}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin:0 0 12px;box-shadow:0 2px 8px #2f80ed14}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.stat{border-radius:var(--r);padding:14px;background:var(--blue2)}.stat.m{background:var(--mint2)}.stat.o{background:var(--orange2)}
+.stat small{color:var(--mute)}.stat .v{font-size:24px;font-weight:700}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row.sb{justify-content:space-between}
+.btn{border:0;border-radius:12px;padding:9px 16px;background:var(--blue);color:#fff;cursor:pointer;font-size:14px}
+.btn.m{background:var(--mint)}.btn.o{background:var(--orange)}.btn.g{background:#eef3f8;color:var(--ink)}.btn.r{background:var(--red)}.btn.s{padding:5px 10px;font-size:13px}.btn:disabled{opacity:.5;cursor:not-allowed}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+input[type=checkbox],input[type=radio]{width:auto}
+.f2{display:grid;gap:10px;grid-template-columns:1fr 1fr}@media(max-width:560px){.f2{grid-template-columns:1fr}}
+.chip{display:inline-block;border-radius:20px;padding:1px 10px;font-size:12px;background:var(--blue2);color:var(--blue)}.chip.m{background:var(--mint2);color:var(--mint)}.chip.o{background:var(--orange2);color:var(--orange)}.chip.r{background:#fde8e8;color:var(--red)}
+.pos{color:var(--mint);font-weight:700}.neg{color:var(--orange);font-weight:700}.muted{color:var(--mute)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{color:var(--mute);font-weight:500}td.n,th.n{text-align:right}
+.scroll{overflow-x:auto}
+.item{border-bottom:1px solid var(--line);padding:10px 0}.item:last-child{border:0}
+.banner{border-radius:12px;padding:10px 14px;margin-bottom:12px;background:var(--orange2);color:#8a4b00}.banner.r{background:#fde8e8;color:#9b1c1c}.banner.m{background:var(--mint2);color:#106b5f}
+#modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:50;padding:12px}#modal.on{display:flex}
+#modal .box{background:#fff;border-radius:var(--r);padding:18px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;align-items:center}
+.t{background:#1f2d3d;color:#fff;border-radius:12px;padding:9px 16px;font-size:14px}.t.err{background:var(--red)}.t.ok{background:var(--mint)}
+.thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#eef3f8;cursor:pointer}
+.bar{height:14px;border-radius:8px;margin:3px 0}.pie path,.pie circle{cursor:pointer;transition:opacity .15s}.pie path:hover,.pie circle:hover{opacity:.75}
+.legend span{display:inline-block;margin:2px 10px 2px 0;font-size:13px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;border:0;padding:9px;border-radius:12px;background:#eef3f8;cursor:pointer}.tabs button.on{background:var(--blue);color:#fff}
+.key{font-family:monospace;word-break:break-all;background:#f2f6fa;padding:10px;border-radius:10px;font-size:13px}
+.help h3{color:var(--blue);margin-top:14px}.help li{margin:3px 0}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="modal"></div><div id="toast"></div>
+<script>
+'use strict';
+const INITIAL_JOIN = <?!= JSON.stringify(joinCode || '') ?>;
+const COLORS = ['#2f80ed','#27ae9a','#f2994a','#eb5757','#9b51e0','#56a8d6','#e0b341','#6fcf97'];
+const CATS = ['餐飲','住宿','交通','門票','購物','娛樂','其他'];
+const CAT_ICON = {餐飲:'🍜',住宿:'🏨',交通:'🚆',門票:'🎟️',購物:'🛍️',娛樂:'🎮',其他:'📦'};
+const CUR_DEC = {TWD:0,JPY:0,KRW:0,USD:2,EUR:2,HKD:2};
+const CURS = ['TWD','JPY','USD','KRW','EUR','HKD'];
+const SKEY = 'ts_sessions_v1';
+let S = {sessions:[],token:null,snap:null,view:'overview',info:{webAppUrl:''},filters:{q:'',from:'',to:'',cat:'',member:'',payer:'',cur:''},editing:null,form:null,rid:null,sync:'idle',lastSync:null,busy:false,gate:INITIAL_JOIN?'join':'create',rcache:{},statsMember:'',mem:{}};
+
+// ───── 基本工具 ─────
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dec = c => CUR_DEC[c] !== undefined ? CUR_DEC[c] : 2;
+const fmt = (v, d) => Number(v).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+const base = () => S.snap.trip.baseCurrency;
+const money = v => fmt(v, dec(base())) + ' ' + base();
+const cmoney = (v, c) => fmt(v, dec(c)) + ' ' + c;
+const mem = id => S.snap.members.find(m => m.memberId === id) || {memberName:'（未知）',color:'#999',status:'inactive'};
+const mname = id => esc(mem(id).memberName);
+const mdot = id => `<span class="dot" style="background:${esc(mem(id).color)}"></span>${mname(id)}`;
+const activeMembers = () => S.snap.members.filter(m => m.status === 'active');
+const isAdmin = () => S.snap && S.snap.me.role === 'admin';
+const newRid = () => 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const todayStr = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const nowTime = () => new Date().toTimeString().slice(0, 5);
+const bal = id => S.snap.balances.find(b => b.memberId === id) || {paid:0,owed:0,net:0,sent:0,received:0,adj:0};
+function toast(msg, type) { const t = document.createElement('div'); t.className = 't ' + (type || ''); t.textContent = msg; $('#toast').appendChild(t); setTimeout(() => t.remove(), 3500); }
+function modal(html) { const m = $('#modal'); m.innerHTML = '<div class="box">' + html + '</div>'; m.classList.add('on'); }
+function ask(msg) {
+  return new Promise(res => { S.askRes = res; modal('<p>' + esc(msg).replace(/\n/g, '<br>') + '</p><div class="row"><button class="btn m" data-act="ask-yes">確定</button><button class="btn g" data-act="ask-no">取消</button></div>'); });
+}
+function closeModal() { const m = $('#modal'); m.classList.remove('on'); m.innerHTML = ''; }
+function copyText(t) {
+  const fb = () => { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy') ? toast('已複製', 'ok') : toast('請手動長按複製'); } catch (e) { toast('請手動長按複製'); } ta.remove(); };
+  try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(() => toast('已複製', 'ok'), fb); else fb(); } catch (e) { fb(); }
+}
+function call(action, payload) {
+  return new Promise((res, rej) => {
+    if (typeof google === 'undefined' || !google.script) return rej({code:'NET', message:'無法連線到伺服器'});
+    google.script.run.withSuccessHandler(r => (r && r.ok) ? res(r.data) : rej(r || {code:'NET', message:'伺服器沒有回應'}))
+      .withFailureHandler(e => rej({code:'NET', message:'連線失敗：' + ((e && e.message) || e)})).api(action, payload);
+  });
+}
+const tk = p => Object.assign({token: S.token}, p || {});
+async function run(btn, fn) {
+  if (btn && btn.disabled) return; if (btn) btn.disabled = true; S.busy = true;
+  try { await fn(); } catch (e) { handleErr(e); } finally { S.busy = false; if (btn && btn.isConnected) btn.disabled = false; }
+}
+function handleErr(e) {
+  e = e || {};
+  if (e.code === 'AUTH') { toast(e.message, 'err'); dropSession(S.token); S.token = null; S.snap = null; render(); return; }
+  if (e.code === 'CONFLICT') {
+    modal(`<h2>⚠️ 資料衝突</h2><p>${esc(e.message)}</p><div class="row"><button class="btn" data-act="reload-conflict">載入最新資料</button><button class="btn g" data-act="close">稍後再說</button></div>`);
+    S.conflict = e.extra && e.extra.latest; return;
+  }
+  toast(e.message || '發生未知錯誤', 'err');
+}
+// 本機金鑰儲存（localStorage 在部分嵌入環境可能被封鎖，失敗時僅保留在記憶體）
+function loadSessions() { try { S.sessions = JSON.parse(localStorage.getItem(SKEY) || '[]'); } catch (e) { S.sessions = S.sessions || []; } }
+function saveSessions() { try { localStorage.setItem(SKEY, JSON.stringify(S.sessions)); } catch (e) {} }
+function addSession(s) { S.sessions = S.sessions.filter(x => x.token !== s.token); S.sessions.unshift(s); saveSessions(); }
+function dropSession(t) { S.sessions = S.sessions.filter(x => x.token !== t); saveSessions(); }
+
+// ───── 金額運算（與後端一致，僅供預覽；實際以後端為準） ─────
+function parseMinor(s, d) {
+  s = String(s || '').trim().replace(/,/g, '');
+  const m = new RegExp('^(\\d{1,9})' + (d > 0 ? '(?:\\.(\\d{1,' + d + '}))?' : '') + '$').exec(s); if (!m) return null;
+  return Number(m[1]) * Math.pow(10, d) + (d > 0 ? Number((m[2] || '').padEnd(d, '0')) : 0);
+}
+function parseRate(s) { const m = /^(\d{1,6})(?:\.(\d{1,6}))?$/.exec(String(s || '').trim()); if (!m) return null; const v = Number(m[1]) * 1e6 + Number((m[2] || '').padEnd(6, '0')); return v > 0 ? v : null; }
+function mulDiv(a, b, c) { let q = 0, r = 0; const d = String(b); for (let i = 0; i < d.length; i++) { const t = r * 10 + a * (d.charCodeAt(i) - 48); r = t % c; q = q * 10 + (t - r) / c; } return {q, r}; }
+function convMinor(a, rate, cd, bd) { const c = Math.pow(10, cd) * 1000000, x = mulDiv(a, rate * Math.pow(10, bd), c); return x.q + (x.r * 2 >= c ? 1 : 0); }
+function distribute(total, ws) {
+  const Sm = ws.reduce((a, b) => a + b, 0); if (Sm <= 0) return null;
+  const b = [], r = []; ws.forEach(w => { const x = mulDiv(w, total, Sm); b.push(x.q); r.push(x.r); });
+  const left = total - b.reduce((a, c) => a + c, 0), idx = ws.map((_, i) => i).sort((x, y) => r[x] === r[y] ? x - y : (r[x] > r[y] ? -1 : 1)), o = b.slice();
+  for (let j = 0; j < left; j++) o[idx[j]] += 1; return o;
+}
+
+// ───── 啟動 ─────
+async function boot() {
+  loadSessions();
+  try { S.info = await call('init'); } catch (e) { toast('連線失敗：' + (e.message || ''), 'err'); }
+  document.addEventListener('click', onClick);
+  document.addEventListener('input', onInput);
+  document.addEventListener('change', onInput);
+  const last = S.sessions[0];
+  if (last && !INITIAL_JOIN) { S.token = last.token; try { await loadSnap(); } catch (e) { handleErr(e); S.token = null; } }
+  render();
+  setInterval(poll, 12000);
+}
+async function loadSnap() {
+  S.snap = await call('snapshot', tk());
+  const t = S.snap.trip; addSession({token: S.token, tripId: t.tripId, tripName: t.tripName, memberName: S.snap.me.memberName});
+  S.sync = 'ok'; S.lastSync = new Date();
+}
+async function poll() {
+  if (!S.token || !S.snap || S.busy || document.hidden) return;
+  setSync('syncing');
+  try {
+    const v = await call('version', tk());
+    if (v.version !== S.snap.trip.version) { await loadSnap(); softRender(); }
+    S.sync = 'ok'; S.lastSync = new Date();
+  } catch (e) { if (e.code === 'AUTH') return handleErr(e); S.sync = 'fail'; }
+  setSync();
+}
+function softRender() { if ($('#modal').classList.contains('on')) return refreshTop(); if (S.view === 'add') return refreshTop(); render(); }
+function setSync(s) { if (s) S.sync = s; refreshTop(); }
+function refreshTop() { const e = $('#sync'); if (e) e.textContent = syncText(); }
+function syncText() { return S.sync === 'syncing' ? '⟳ 正在同步…' : S.sync === 'fail' ? '⚠ 同步失敗（自動重試中）' : S.sync === 'ok' ? '✓ 同步成功 ' + (S.lastSync ? S.lastSync.toTimeString().slice(0, 8) : '') : ''; }
+function logout() { S.token = null; S.snap = null; render(); }
+
+// ───── 外框 ─────
+const NAV = [['overview','🏝️ 旅程總覽'],['members','👥 成員管理'],['add','➕ 新增消費'],['list','🧾 消費紀錄'],['settle','💸 結算中心'],['stats','📊 統計報表'],['backup','☁️ 雲端與備份'],['help','📖 使用教學']];
+function render() {
+  const app = $('#app');
+  if (!S.token || !S.snap) { app.innerHTML = gateHtml(); return; }
+  const t = S.snap.trip;
+  app.innerHTML = `<div class="top"><div class="in"><b>✈️ ${esc(t.tripName)}</b>${t.status === 'archived' ? '<span class="chip o">已封存</span>' : ''}<span class="sp"></span><span class="sync" id="sync">${syncText()}</span>
+    <button class="btn g s" data-act="sync-now">立即同步</button><button class="btn g s" data-act="switch">切換旅程</button></div></div>
+    <div class="nav">${NAV.map(n => `<button data-act="nav" data-v="${n[0]}" class="${S.view === n[0] ? 'on' : ''}">${n[1]}</button>`).join('')}</div>
+    <div class="wrap" id="view"></div>`;
+  $('#view').innerHTML = VIEWS[S.view]();
+  if (S.view === 'add') initAdd();
+  if (S.view === 'members') loadInvites();
+  loadThumbs();
+}
+function go(v) { S.view = v; render(); window.scrollTo(0, 0); }
+
+// ───── 登入／建立／加入 ─────
+function gateHtml() {
+  const g = S.gate, saved = S.sessions.length ? `<div class="card"><h2>這台裝置上的旅程</h2>${S.sessions.map(s => `<div class="item row sb"><span>✈️ <b>${esc(s.tripName)}</b> <span class="muted">（${esc(s.memberName)}）</span></span><span><button class="btn s" data-act="use-session" data-t="${esc(s.token)}">進入</button> <button class="btn g s" data-act="rm-session" data-t="${esc(s.token)}">移除</button></span></div>`).join('')}</div>` : '';
+  return `<div class="top"><div class="in"><b>✈️ Travel Splitter 旅遊分帳</b></div></div><div class="wrap">${saved}<div class="card">
+  <div class="tabs"><button data-act="gate" data-g="create" class="${g === 'create' ? 'on' : ''}">建立旅程</button><button data-act="gate" data-g="join" class="${g === 'join' ? 'on' : ''}">用邀請碼加入</button><button data-act="gate" data-g="key" class="${g === 'key' ? 'on' : ''}">個人金鑰登入</button></div>
+  ${g === 'create' ? `<label>建立旅程密碼（向系統部署者索取）</label><input id="g-pass" type="password" autocomplete="off">
+  <div class="f2"><div><label>旅程名稱</label><input id="g-name" maxlength="40" placeholder="例：日本東京五日自由行"></div><div><label>目的地</label><input id="g-dest" maxlength="40" placeholder="例：日本東京"></div>
+  <div><label>出發日期</label><input id="g-start" type="date"></div><div><label>回程日期</label><input id="g-end" type="date"></div>
+  <div><label>結算幣別</label><select id="g-cur">${CURS.map(c => `<option>${c}</option>`).join('')}<option value="_">自訂…</option></select><input id="g-curc" placeholder="自訂幣別代碼，例 THB" maxlength="5" style="display:none;margin-top:6px"></div>
+  <div><label>你的暱稱（你會成為管理者）</label><input id="g-me" maxlength="20"></div></div>
+  <label>說明（選填）</label><input id="g-desc" maxlength="200"><p><button class="btn m" data-act="create-trip">建立旅程</button></p>` : ''}
+  ${g === 'join' ? `<label>邀請碼</label><div class="row"><input id="j-code" style="flex:1" maxlength="12" value="${esc(INITIAL_JOIN)}" placeholder="例：ABCD2345"><button class="btn" data-act="lookup">查詢</button></div><div id="j-step"></div>` : ''}
+  ${g === 'key' ? `<label>個人金鑰（加入旅程時系統顯示過的那一串）</label><input id="k-key" autocomplete="off" placeholder="m_xxxxxxxxxxxx.xxxxxxxx…"><p><button class="btn" data-act="key-login">登入</button></p><p class="muted">換手機或換瀏覽器時，用金鑰就能回到同一本帳。金鑰遺失請找管理者在「成員管理」重新產生。</p>` : ''}
+  </div>
+  <div class="card"><h2>🧪 先看看範例：建立測試旅程</h2><p class="muted">自動建立「日本東京五日自由行」（A、B、C、D 四人，5 筆範例消費），建立後直接進入，總覽應顯示累計旅費 7,260 TWD、人均 1,815。需要「建立旅程密碼」。</p><div class="row"><input id="g-dpass" type="password" autocomplete="off" placeholder="建立旅程密碼" style="flex:1"><button class="btn o" data-act="seed-gate">建立測試旅程</button></div></div></div>`;
+}
+function keyModal(token, title) {
+  modal(`<h2>🔑 請保存你的個人金鑰</h2><p>${esc(title)}</p><div class="key">${esc(token)}</div><p class="muted">這是你的登入憑證，只會顯示這一次。換裝置或清除瀏覽器資料後需要用它登入。請截圖或複製後存放在安全的地方，不要貼到公開群組。</p><div class="row"><button class="btn" data-act="copy" data-v="${esc(token)}">複製金鑰</button><button class="btn m" data-act="close">我已保存</button></div>`);
+}
+async function enter(token) { S.token = token; await loadSnap(); S.view = 'overview'; S.editing = null; render(); }
+
+// ───── 各頁面 ─────
+const VIEWS = {overview: vOverview, members: vMembers, add: vAdd, list: vList, settle: vSettle, stats: vStats, backup: vBackup, help: vHelp};
+function tripDays(t) { if (!t.startDate || !t.endDate) return '—'; return Math.round((new Date(t.endDate) - new Date(t.startDate)) / 864e5) + 1; }
+function totals() {
+  const sn = S.snap, total = sn.expenses.reduce((a, e) => a + Math.round(e.convertedAmount * Math.pow(10, dec(base()))), 0) / Math.pow(10, dec(base()));
+  const n = activeMembers().length || 1; return {total, per: total / n, count: sn.expenses.length};
+}
+function expRow(e) {
+  const pay = e.currency !== base() ? `<span class="muted">${cmoney(e.amount, e.currency)} × ${e.exchangeRate}</span><br>` : '';
+  return `<div class="item row sb"><div><b>${CAT_ICON[e.category] || ''} ${esc(e.title)}</b> <span class="chip">${esc(e.category)}</span><br><span class="muted">${esc(e.expenseDate)} ${esc(e.expenseTime)} ・ ${mdot(e.payerId)} 付款</span></div><div style="text-align:right">${pay}<b>${money(e.convertedAmount)}</b></div></div>`;
+}
+function vOverview() {
+  const sn = S.snap, t = sn.trip, tt = totals(), warn = sn.warnings.map(w => `<div class="banner r">⚠️ ${esc(w)}</div>`).join('');
+  const review = t.needsReview ? `<div class="banner">⚠️ 帳務在有人付款後被異動，結算方案已重新計算。${isAdmin() ? '請到「結算中心」確認新方案。' : '請等待管理者確認後再標記付款。'}</div>` : '';
+  const rows = sn.members.filter(m => m.status === 'active' || bal(m.memberId).adj !== 0 || bal(m.memberId).paid || bal(m.memberId).owed).map(m => {
+    const b = bal(m.memberId), a = b.adj;
+    return `<div class="item row sb"><span>${mdot(m.memberId)} ${m.status !== 'active' ? '<span class="chip o">已停用</span>' : ''}</span><span>${a > 0 ? `<span class="pos">應收 ${money(a)}</span>` : a < 0 ? `<span class="neg">應付 ${money(-a)}</span>` : '<span class="chip m">已平衡</span>'}</span></div>`;
+  }).join('');
+  return `${warn}${review}<div class="card"><div class="row sb"><div><h2>${esc(t.tripName)}</h2><div class="muted">📍 ${esc(t.destination || '未設定目的地')} ・ ${esc(t.startDate || '?')} ～ ${esc(t.endDate || '?')}（${tripDays(t)} 天）</div>${t.description ? `<div>${esc(t.description)}</div>` : ''}</div>
+  ${isAdmin() ? `<div class="row"><button class="btn g s" data-act="edit-trip">編輯旅程</button><button class="btn g s" data-act="archive">${t.status === 'archived' ? '取消封存' : '封存旅程'}</button></div>` : ''}</div></div>
+  <div class="grid"><div class="stat"><small>累計旅費（${base()}）</small><div class="v">${fmt(tt.total, dec(base()))}</div></div><div class="stat m"><small>人均花費</small><div class="v">${fmt(tt.per, dec(base()))}</div></div><div class="stat o"><small>成員人數 / 消費筆數</small><div class="v">${activeMembers().length} 人 / ${tt.count} 筆</div></div></div>
+  <div class="card" style="margin-top:12px"><h2>各成員應收／應付</h2>${rows || '<p class="muted">尚無資料</p>'}</div>
+  <div class="card"><div class="row sb"><h2>最近消費</h2><button class="btn s" data-act="nav" data-v="list">查看全部</button></div>${sn.expenses.slice(0, 5).map(expRow).join('') || '<p class="muted">還沒有消費，點「新增消費」開始記帳吧！</p>'}</div>`;
+}
+function vMembers() {
+  const sn = S.snap, adm = isAdmin();
+  const list = sn.members.map(m => {
+    const b = bal(m.memberId);
+    return `<div class="item"><div class="row sb"><span>${mdot(m.memberId)} <span class="chip ${m.role === 'admin' ? 'o' : ''}">${m.role === 'admin' ? '管理者' : '一般成員'}</span> ${m.status === 'inactive' ? '<span class="chip r">已停用</span>' : ''} ${m.claimed ? '' : '<span class="chip">尚未登入</span>'}${m.memberId === sn.me.memberId ? ' <span class="chip m">我</span>' : ''}</span>
+    ${adm ? `<span class="row"><button class="btn g s" data-act="edit-member" data-id="${m.memberId}">編輯</button><button class="btn g s" data-act="reset-key" data-id="${m.memberId}">產生金鑰</button><button class="btn ${m.status === 'active' ? 'o' : 'm'} s" data-act="toggle-member" data-id="${m.memberId}">${m.status === 'active' ? '停用' : '啟用'}</button></span>` : ''}</div>
+    <div class="muted">實際付款 ${money(b.paid)} ・ 應負擔 ${money(b.owed)} ・ 差額 <span class="${b.net >= 0 ? 'pos' : 'neg'}">${b.net >= 0 ? '+' : ''}${fmt(b.net, dec(base()))}</span></div></div>`;
+  }).join('');
+  const admin = adm ? `<div class="card"><h2>新增成員</h2><div class="row"><input id="nm-name" placeholder="成員名稱" maxlength="20" style="flex:1"><select id="nm-role" style="width:auto"><option value="member">一般成員</option><option value="admin">管理者</option></select><button class="btn m" data-act="add-member">新增</button></div><p class="muted">先建立名字，旅伴用邀請碼加入時可直接「認領」自己的名字。每趟旅程最多 8 位啟用中成員。有歷史帳務的成員只能停用，不能刪除。</p></div>
+  <div class="card"><div class="row sb"><h2>邀請旅伴</h2></div><div class="row"><select id="inv-days" style="width:auto"><option value="1">1 天</option><option value="7" selected>7 天</option><option value="30">30 天</option></select><select id="inv-role" style="width:auto"><option value="member">一般成員</option><option value="admin">管理者</option></select><button class="btn" data-act="create-invite">產生邀請碼</button></div><div id="inv-list" class="muted" style="margin-top:8px">載入中…</div></div>` : '';
+  return `<div class="card"><h2>成員（${activeMembers().length}／${S.info.maxMembers || 8}）</h2>${list}</div>${admin}`;
+}
+async function loadInvites() {
+  const el = $('#inv-list'); if (!el) return;
+  try {
+    const l = await call('listInvites', tk());
+    el.innerHTML = l.length ? l.map(i => `<div class="item row sb"><span>${i.role === 'admin' ? '管理者' : '一般成員'}邀請 ・ 到期 ${esc(i.expiresAt.slice(0, 16).replace('T', ' '))} ・ <span class="chip ${i.status === 'active' ? 'm' : 'o'}">${{active:'有效',expired:'已過期',revoked:'已取消'}[i.status] || i.status}</span></span>${i.status === 'active' ? `<button class="btn r s" data-act="revoke-invite" data-id="${i.invitationId}">取消</button>` : ''}</div>`).join('') + '<p>邀請碼只在建立時顯示一次（系統只保存加密值），忘記請取消後重新建立。</p>' : '尚未建立邀請碼';
+  } catch (e) { el.textContent = e.message || '載入失敗'; }
+}
+
+// 新增／編輯消費
+function vAdd() {
+  const sn = S.snap, ed = S.editing, adm = isAdmin();
+  if (sn.trip.status === 'archived') return '<div class="card">此旅程已封存，無法新增消費。</div>';
+  const last = sn.expenses[0];
+  const v = ed ? {title: ed.title, cat: ed.category, date: ed.expenseDate, time: ed.expenseTime, amount: String(ed.amount), cur: ed.currency, rate: String(ed.exchangeRate), payer: ed.payerId, note: ed.note}
+    : {title: '', cat: '餐飲', date: todayStr(), time: nowTime(), amount: '', cur: last ? last.currency : base(), rate: last && last.currency !== base() ? String(last.exchangeRate) : '', payer: sn.me.memberId, note: ''};
+  if (!S.form || S.form.forId !== (ed ? ed.expenseId : 'new')) {
+    const f = {forId: ed ? ed.expenseId : 'new', split: ed ? ed.splitType : 'equal', checked: {}, custom: {}, receipt: {action: 'keep'}};
+    if (ed) {
+      ed.allocations.forEach(a => f.checked[a.memberId] = true);
+      if (ed.splitType === 'custom') ed.allocations.forEach(a => { f.custom[a.memberId] = ed.convertedAmount ? (ed.amount * a.amount / ed.convertedAmount).toFixed(dec(ed.currency)) : ''; });
+    } else activeMembers().forEach(m => f.checked[m.memberId] = true);
+    S.form = f;
+  }
+  const payers = (adm || ed) ? sn.members.filter(m => m.status === 'active' || (ed && m.memberId === ed.payerId)) : sn.members.filter(m => m.memberId === sn.me.memberId);
+  const stdCur = CURS.indexOf(v.cur) >= 0;
+  return `<div class="card"><h2>${ed ? '✏️ 編輯消費' : '➕ 新增消費'}</h2>${adm ? '' : '<p class="muted">一般成員新增消費時付款人只能是自己；所有成員都能編輯消費，刪除由管理者處理。</p>'}
+  <div class="f2"><div><label>消費名稱</label><input id="f-title" maxlength="60" value="${esc(v.title)}" placeholder="例：一蘭拉麵"></div>
+  <div><label>消費類別</label><select id="f-cat">${CATS.map(c => `<option ${c === v.cat ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+  <div><label>日期</label><input id="f-date" type="date" value="${esc(v.date)}"></div><div><label>時間</label><input id="f-time" type="time" value="${esc(v.time)}"></div>
+  <div><label>金額</label><input id="f-amount" inputmode="decimal" value="${esc(v.amount)}" placeholder="0"></div>
+  <div><label>消費幣別</label><select id="f-cur">${CURS.map(c => `<option ${c === (stdCur ? v.cur : '_') ? 'selected' : ''}>${c}</option>`).join('')}<option value="_" ${stdCur ? '' : 'selected'}>自訂…</option></select><input id="f-curc" maxlength="5" placeholder="例 THB" value="${stdCur ? '' : esc(v.cur)}" style="margin-top:6px;${stdCur ? 'display:none' : ''}"></div>
+  <div id="rate-box"><label id="rate-lb">手動匯率</label><input id="f-rate" inputmode="decimal" value="${esc(v.rate)}" placeholder="例 0.22"></div>
+  <div><label>付款人</label><select id="f-payer">${payers.map(m => `<option value="${m.memberId}" ${m.memberId === v.payer ? 'selected' : ''}>${esc(m.memberName)}</option>`).join('')}</select></div></div>
+  <div class="banner m" id="f-conv" style="margin-top:10px">換算後：—</div>
+  <label>分帳方式</label><div class="row">${[['equal','A 平均分攤'],['selected','B 指定人員'],['custom','C 自訂金額'],['personal','D 個人消費']].map(s => `<label style="display:inline-flex;gap:4px;align-items:center;margin:0;font-size:14px;color:var(--ink)"><input type="radio" name="f-split" value="${s[0]}" ${S.form.split === s[0] ? 'checked' : ''}>${s[1]}</label>`).join('')}</div>
+  <div id="parts" style="margin-top:6px"></div>
+  <label>備註（選填）</label><input id="f-note" maxlength="200" value="${esc(v.note)}">
+  <label>收據照片（選填，上傳前自動壓縮，上限 3 MB）</label><div class="row"><input type="file" id="f-file" accept="image/jpeg,image/png,image/webp" style="flex:1">${ed && ed.receiptId ? '<button class="btn g s" data-act="rm-receipt" type="button">刪除目前收據</button>' : ''}</div><div id="f-rc" class="muted" style="margin-top:6px">${ed && ed.receiptId ? '目前已有收據：' + esc(ed.receiptName) + '（選擇新檔案可更換）' : ''}</div>
+  <p class="row"><button class="btn m" data-act="save-expense" id="f-save">${ed ? '儲存修改' : '儲存消費'}</button>${ed ? '<button class="btn g" data-act="cancel-edit">取消編輯</button>' : ''}</p></div>`;
+}
+function initAdd() { renderParts(); updateRateBox(); updatePreview(); }
+function curVal() { const c = $('#f-cur').value; return c === '_' ? ($('#f-curc').value || '').trim().toUpperCase() : c; }
+function updateRateBox() { const c = curVal(), same = c === base(); $('#rate-box').style.display = same ? 'none' : ''; $('#rate-lb').textContent = `手動匯率（1 ${c || '?'} = ? ${base()}）`; $('#f-curc').style.display = $('#f-cur').value === '_' ? '' : 'none'; if (!same && !$('#f-rate').value) { const p = S.snap.expenses.find(e => e.currency === c); if (p) $('#f-rate').value = p.exchangeRate; } }
+function renderParts() {
+  const f = S.form, ed = S.editing, ids = S.snap.members.filter(m => m.status === 'active' || (ed && ed.allocations.some(a => a.memberId === m.memberId)));
+  const el = $('#parts'); if (!el) return;
+  if (f.split === 'personal') { el.innerHTML = '<p class="muted">個人消費：全額由付款人自己負擔，不分攤給其他人（仍會計入個人與全團統計）。</p>'; return; }
+  el.innerHTML = '<div class="grid" style="gap:6px">' + ids.map(m => {
+    const id = m.memberId;
+    if (f.split === 'equal') return `<label style="margin:0;color:var(--ink)"><input type="checkbox" checked disabled> ${mdot(id)}</label>`;
+    if (f.split === 'selected') return `<label style="margin:0;color:var(--ink)"><input type="checkbox" data-part="${id}" ${f.checked[id] ? 'checked' : ''}> ${mdot(id)}</label>`;
+    return `<div class="row"><span style="flex:1">${mdot(id)}</span><input data-cust="${id}" inputmode="decimal" style="width:110px" value="${esc(f.custom[id] || '')}" placeholder="0"></div>`;
+  }).join('') + '</div>' + (f.split === 'equal' ? '<p class="muted">所有啟用中的成員平均分攤。</p>' : '');
+}
+function readForm() {
+  const f = S.form, cur = curVal(), cd = dec(cur), bd = dec(base());
+  const amt = parseMinor($('#f-amount').value, cd), rate = cur === base() ? 1000000 : parseRate($('#f-rate').value);
+  return {cur, cd, bd, amt, rate, split: f.split};
+}
+function updatePreview() {
+  const el = $('#f-conv'); if (!el) return; const r = readForm(), f = S.form;
+  if (!r.amt || !r.rate) { el.textContent = '換算後：—（請輸入金額與匯率）'; return; }
+  const conv = convMinor(r.amt, r.rate, r.cd, r.bd); let txt = `換算後：${fmt(conv / Math.pow(10, r.bd), r.bd)} ${base()}（${fmt(r.amt / Math.pow(10, r.cd), r.cd)} ${r.cur} × ${r.cur === base() ? 1 : r.rate / 1e6}）`;
+  let ids = [], ws = [];
+  if (f.split === 'equal') { ids = activeMembers().map(m => m.memberId); ws = ids.map(() => 1); }
+  else if (f.split === 'selected') { ids = Object.keys(f.checked).filter(i => f.checked[i]); ws = ids.map(() => 1); }
+  else if (f.split === 'personal') { ids = [$('#f-payer').value]; ws = [1]; }
+  else { Object.keys(f.custom).forEach(i => { const w = parseMinor(f.custom[i], r.cd); if (w) { ids.push(i); ws.push(w); } }); const sum = ws.reduce((a, b) => a + b, 0); txt += ` ｜ 已分配 ${fmt(sum / Math.pow(10, r.cd), r.cd)}，尚差 ${fmt((r.amt - sum) / Math.pow(10, r.cd), r.cd)}`; if (sum !== r.amt) { el.innerHTML = esc(txt); return; } }
+  const a = ids.length ? distribute(conv, ws) : null;
+  if (a) txt += '<br>' + ids.map((id, i) => `${mname(id)} ${fmt(a[i] / Math.pow(10, r.bd), r.bd)}`).join('、');
+  el.innerHTML = a ? txt : esc(txt);
+}
+async function saveExpense(btn) {
+  const f = S.form, ed = S.editing, r = readForm();
+  const e = {title: $('#f-title').value, category: $('#f-cat').value, date: $('#f-date').value, time: $('#f-time').value, amount: $('#f-amount').value, currency: r.cur, rate: $('#f-rate').value, payerId: $('#f-payer').value, splitType: f.split, note: $('#f-note').value,
+    participants: Object.keys(f.checked).filter(i => f.checked[i]), customAmounts: f.custom, receipt: f.receipt};
+  if (ed) { e.expenseId = ed.expenseId; e.version = ed.version; }
+  S.rid = S.rid || newRid();
+  await run(btn, async () => {
+    await call('saveExpense', tk({expense: e, requestId: S.rid}));
+    S.rid = null; S.editing = null; S.form = null; toast(ed ? '已儲存修改' : '消費已新增', 'ok');
+    await loadSnap(); go('list');
+  });
+}
+async function compressImage(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw {message: '僅支援 JPG / PNG / WebP 圖片'};
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no({message: '無法讀取這張圖片'}); i.src = url; });
+  let max = 1280, q = 0.78, out = '';
+  for (let k = 0; k < 6; k++) {
+    const sc = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q);
+    if (out.length * 0.75 < 2.8 * 1024 * 1024) break; max = Math.round(max * 0.75); q = Math.max(0.5, q - 0.08);
+  }
+  URL.revokeObjectURL(url); if (out.length * 0.75 > 3 * 1024 * 1024) throw {message: '圖片壓縮後仍超過 3 MB，請換一張'};
+  return out;
+}
+
+// 消費紀錄
+function canEdit(e) { return !!S.snap; }
+function filtered() {
+  const F = S.filters, q = F.q.trim().toLowerCase();
+  return S.snap.expenses.filter(e => (!q || e.title.toLowerCase().includes(q)) && (!F.from || e.expenseDate >= F.from) && (!F.to || e.expenseDate <= F.to) && (!F.cat || e.category === F.cat) &&
+    (!F.payer || e.payerId === F.payer) && (!F.cur || e.currency === F.cur) && (!F.member || e.allocations.some(a => a.memberId === F.member)));
+}
+function vList() {
+  const F = S.filters, sn = S.snap, curs = Array.from(new Set(sn.expenses.map(e => e.currency))), opt = (v, l, sel) => `<option value="${esc(v)}" ${sel === v ? 'selected' : ''}>${esc(l)}</option>`;
+  const items = filtered(), tot = items.reduce((a, e) => a + Math.round(e.convertedAmount * Math.pow(10, dec(base()))), 0) / Math.pow(10, dec(base()));
+  return `<div class="card"><h2>篩選</h2><div class="f2"><div><label>搜尋名稱</label><input data-flt="q" value="${esc(F.q)}"></div><div><label>類別</label><select data-flt="cat">${opt('', '全部', F.cat)}${CATS.map(c => opt(c, c, F.cat)).join('')}</select></div>
+  <div><label>起始日期</label><input type="date" data-flt="from" value="${esc(F.from)}"></div><div><label>結束日期</label><input type="date" data-flt="to" value="${esc(F.to)}"></div>
+  <div><label>付款人</label><select data-flt="payer">${opt('', '全部', F.payer)}${sn.members.map(m => opt(m.memberId, m.memberName, F.payer)).join('')}</select></div><div><label>分攤成員</label><select data-flt="member">${opt('', '全部', F.member)}${sn.members.map(m => opt(m.memberId, m.memberName, F.member)).join('')}</select></div>
+  <div><label>消費幣別</label><select data-flt="cur">${opt('', '全部', F.cur)}${curs.map(c => opt(c, c, F.cur)).join('')}</select></div></div><p><button class="btn g s" data-act="clear-flt">清除篩選</button></p></div>
+  <div class="card"><div class="row sb"><h2>消費紀錄（${items.length} 筆）</h2><b>合計 ${money(tot)}</b></div>${items.map(e => `<div class="item"><div class="row">${e.receiptId ? `<img class="thumb" data-rid="${e.receiptId}" alt="收據" data-act="view-receipt" data-id="${e.receiptId}" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">` : ''}<div style="flex:1">${expRow(e)}</div></div>
+    <div class="muted">分攤：${e.allocations.map(a => `${mname(a.memberId)} ${fmt(a.amount, dec(base()))}`).join('、')} ${e.note ? '｜備註：' + esc(e.note) : ''}</div>
+    ${canEdit(e) ? `<div class="row" style="margin-top:6px"><button class="btn g s" data-act="edit-exp" data-id="${e.expenseId}">編輯</button>${isAdmin() ? `<button class="btn r s" data-act="del-exp" data-id="${e.expenseId}">刪除</button>` : ''}</div>` : ''}</div>`).join('') || '<p class="muted">沒有符合條件的消費</p>'}</div>`;
+}
+async function loadThumbs() {
+  const imgs = $$('img[data-rid]'); if (!imgs.length) return;
+  const load = async im => { const id = im.dataset.rid; try { if (!S.rcache[id]) S.rcache[id] = (await call('getReceipt', tk({receiptId: id}))).dataUrl; if (im.isConnected) im.src = S.rcache[id]; } catch (e) {} };
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { io.unobserve(x.target); load(x.target); } })); imgs.forEach(i => io.observe(i)); }
+  else for (const i of imgs.slice(0, 20)) await load(i);
+}
+
+// 結算中心
+function vSettle() {
+  const sn = S.snap, bd = dec(base()), rows = sn.members.filter(m => { const b = bal(m.memberId); return m.status === 'active' || b.paid || b.owed; });
+  const review = sn.trip.needsReview ? `<div class="banner">⚠️ <b>帳務在有人付款後被異動</b>。已付款紀錄會保留並計入，剩餘金額已重新計算成新的轉帳方案。${isAdmin() ? '<br><button class="btn o s" data-act="ack-review" style="margin-top:6px">我已檢查，確認新方案</button>' : '<br>請等管理者確認後才能標記付款。'}</div>` : '';
+  const plan = sn.plan.map(p => `<div class="item row sb"><span>${mdot(p.fromId)} <b>→</b> ${mdot(p.toId)}</span><span><b>${money(p.amount)}</b> <span class="chip o">未付款</span> ${(sn.me.memberId === p.fromId || isAdmin()) && !sn.trip.needsReview && sn.trip.status !== 'archived' ? `<button class="btn m s" data-act="mark-paid" data-f="${p.fromId}" data-t="${p.toId}" data-a="${p.amount}">標記已付款</button>` : ''}</span></div>`).join('');
+  const hist = sn.payments.map(p => `<div class="item row sb"><span>${mdot(p.fromMemberId)} → ${mdot(p.toMemberId)} <b>${money(p.amount)}</b> <span class="chip m">已付款</span><br><span class="muted">${esc(p.paidAt.slice(0, 16).replace('T', ' '))} 由 ${mname(p.paidBy)} 標記</span></span>${(isAdmin() || p.paidBy === sn.me.memberId) ? `<button class="btn g s" data-act="void-pay" data-id="${p.settlementId}">取消紀錄</button>` : ''}</div>`).join('');
+  return `${review}<div class="card"><h2>個人帳務</h2><div class="scroll"><table><tr><th>成員</th><th class="n">實際付款</th><th class="n">應負擔</th><th class="n">差額</th><th class="n">已轉帳</th><th class="n">目前結果</th></tr>${rows.map(m => { const b = bal(m.memberId); return `<tr><td>${mdot(m.memberId)}</td><td class="n">${fmt(b.paid, bd)}</td><td class="n">${fmt(b.owed, bd)}</td><td class="n ${b.net >= 0 ? 'pos' : 'neg'}">${b.net >= 0 ? '+' : ''}${fmt(b.net, bd)}</td><td class="n">${fmt(b.received - b.sent, bd)}</td><td class="n">${b.adj > 0 ? `<span class="pos">應收 ${fmt(b.adj, bd)}</span>` : b.adj < 0 ? `<span class="neg">應付 ${fmt(-b.adj, bd)}</span>` : '已平衡'}</td></tr>`; }).join('')}</table></div><p class="muted">金額單位：${base()}。差額 = 實際付款 − 應負擔；大於 0 為應收，小於 0 為應付。</p></div>
+  <div class="card"><h2>最佳化轉帳方案（${sn.plan.length} 筆）</h2>${plan || '<p class="muted">🎉 目前沒有需要轉帳的款項</p>'}</div><div class="card"><h2>付款紀錄</h2>${hist || '<p class="muted">尚無付款紀錄</p>'}</div>`;
+}
+
+// 統計報表
+function pieSvg(items) {
+  const live = items.filter(i => i.value > 0), tot = live.reduce((a, b) => a + b.value, 0); if (!tot) return '<p class="muted">尚無資料</p>';
+  let ang = -Math.PI / 2, p = ''; const R = 85, c = 100;
+  if (live.length === 1) p = `<circle cx="100" cy="100" r="${R}" fill="${live[0].color}"><title>${esc(live[0].label)} 100%</title></circle>`;
+  else live.forEach(i => { const a = i.value / tot * 2 * Math.PI, x1 = c + R * Math.cos(ang), y1 = c + R * Math.sin(ang); ang += a; p += `<path d="M${c} ${c}L${x1.toFixed(2)} ${y1.toFixed(2)}A${R} ${R} 0 ${a > Math.PI ? 1 : 0} 1 ${(c + R * Math.cos(ang)).toFixed(2)} ${(c + R * Math.sin(ang)).toFixed(2)}Z" fill="${i.color}"><title>${esc(i.label)} ${(i.value / tot * 100).toFixed(1)}%</title></path>`; });
+  return `<div class="row"><svg class="pie" viewBox="0 0 200 200" width="190" height="190">${p}</svg><div class="legend">${live.map(i => `<span><i class="dot" style="background:${i.color}"></i>${esc(i.label)} ${fmt(i.value, dec(base()))}（${(i.value / tot * 100).toFixed(1)}%）</span>`).join('<br>')}</div></div>`;
+}
+function barsHtml(rows) {
+  const mx = Math.max(1, ...rows.map(r => Math.max(r.a, r.b)));
+  return rows.map(r => `<div class="item"><b>${r.label}</b><div class="bar" style="width:${(r.a / mx * 100).toFixed(1)}%;background:var(--blue)"></div><div class="bar" style="width:${(r.b / mx * 100).toFixed(1)}%;background:var(--orange)"></div><span class="muted">付款 ${fmt(r.a, dec(base()))} ｜ 應負擔 ${fmt(r.b, dec(base()))}</span></div>`).join('') + '<p class="legend"><span><i class="dot" style="background:var(--blue)"></i>實際付款</span><span><i class="dot" style="background:var(--orange)"></i>應負擔</span></p>';
+}
+function lineSvg(pts) {
+  if (!pts.length) return '<p class="muted">尚無資料</p>';
+  const W = 600, H = 200, P = 34, mx = Math.max(1, ...pts.map(p => p.v)), x = i => pts.length === 1 ? W / 2 : P + i * (W - 2 * P) / (pts.length - 1), y = v => H - P - v / mx * (H - 2 * P);
+  return `<div class="scroll"><svg viewBox="0 0 ${W} ${H}" style="min-width:420px;width:100%"><polyline fill="none" stroke="#2f80ed" stroke-width="3" points="${pts.map((p, i) => x(i).toFixed(1) + ',' + y(p.v).toFixed(1)).join(' ')}"/>${pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="5" fill="#27ae9a"><title>${esc(p.d)}：${fmt(p.v, dec(base()))}</title></circle><text x="${x(i).toFixed(1)}" y="${H - 10}" font-size="11" text-anchor="middle" fill="#6b7c8f">${esc(p.d.slice(5))}</text><text x="${x(i).toFixed(1)}" y="${(y(p.v) - 9).toFixed(1)}" font-size="11" text-anchor="middle" fill="#1f2d3d">${fmt(p.v, dec(base()))}</text>`).join('')}</svg></div>`;
+}
+function vStats() {
+  const sn = S.snap, tt = totals(), k = Math.pow(10, dec(base())), cat = {}, day = {};
+  sn.expenses.forEach(e => { cat[e.category] = (cat[e.category] || 0) + e.convertedAmount; day[e.expenseDate] = (day[e.expenseDate] || 0) + e.convertedAmount; });
+  const me = S.statsMember || sn.me.memberId, b = bal(me), mcat = {};
+  sn.expenses.forEach(e => e.allocations.forEach(a => { if (a.memberId === me) mcat[e.category] = (mcat[e.category] || 0) + a.amount; }));
+  const pie = o => pieSvg(CATS.filter(c => o[c]).map(c => ({label: c, value: o[c], color: COLORS[CATS.indexOf(c)]})));
+  return `<div class="grid"><div class="stat"><small>總旅費</small><div class="v">${fmt(tt.total, dec(base()))}</div></div><div class="stat m"><small>人均花費</small><div class="v">${fmt(tt.per, dec(base()))}</div></div></div>
+  <div class="card" style="margin-top:12px"><h2>各類別花費比例</h2>${pie(cat)}</div><div class="card"><h2>每日消費趨勢</h2>${lineSvg(Object.keys(day).sort().map(d => ({d, v: day[d]})))}</div>
+  <div class="card"><h2>成員付款比較</h2>${barsHtml(sn.members.filter(m => bal(m.memberId).paid || bal(m.memberId).owed || m.status === 'active').map(m => ({label: mdot(m.memberId), a: bal(m.memberId).paid, b: bal(m.memberId).owed})))}</div>
+  <div class="card"><div class="row sb"><h2>個人統計</h2><select data-stat-m style="width:auto">${sn.members.map(m => `<option value="${m.memberId}" ${m.memberId === me ? 'selected' : ''}>${esc(m.memberName)}</option>`).join('')}</select></div>
+  <div class="grid"><div class="stat"><small>實際付款</small><div class="v">${fmt(b.paid, dec(base()))}</div></div><div class="stat o"><small>應負擔</small><div class="v">${fmt(b.owed, dec(base()))}</div></div><div class="stat m"><small>應收</small><div class="v">${fmt(Math.max(b.adj, 0), dec(base()))}</div></div><div class="stat o"><small>應付</small><div class="v">${fmt(Math.max(-b.adj, 0), dec(base()))}</div></div></div><h3 style="margin-top:12px">個人消費類別分布</h3>${pie(mcat)}</div>`;
+}
+
+// 雲端與備份
+function vBackup() {
+  const adm = isAdmin(), t = S.snap.trip;
+  return `<div class="card"><h2>☁️ 雲端資料</h2><p>所有旅伴使用同一本雲端帳本（Google Sheets），收據保存在 Google Drive 專屬資料夾（不公開）。畫面每 12 秒自動檢查更新。</p><p>資料版本：<b>${t.version}</b> ・ 最後更新：${esc(t.updatedAt.slice(0, 19).replace('T', ' '))}</p><button class="btn" data-act="sync-now">立即同步</button></div>
+  <div class="card"><h2>🔗 我的個人金鑰</h2><p class="muted">金鑰只在加入時顯示一次；若要在別台裝置登入而你忘了金鑰，請管理者在「成員管理」為你重新產生。</p></div>
+  ${adm ? `<div class="card"><h2>📤 匯出 JSON 備份</h2><label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="b-img"> 一併匯出收據圖片（檔案可能很大）</label><div class="row" style="margin-top:8px"><button class="btn" data-act="export-one">匯出此旅程</button><button class="btn g" data-act="export-all">匯出這台裝置上所有我是管理者的旅程</button></div><p class="muted">備份檔不含任何金鑰。</p></div>
+  <div class="card"><h2>📥 匯入／還原 JSON</h2><p class="muted">還原一律建立「新旅程」，不會覆蓋現有資料。需要「建立旅程密碼」。</p><input type="file" id="i-file" accept=".json,application/json"><label>或貼上 JSON 內容</label><textarea id="i-text" rows="3"></textarea><label>建立旅程密碼</label><input id="i-pass" type="password"><p><button class="btn m" data-act="import-check">檢查備份檔</button></p><div id="i-result"></div></div>
+  <div class="card"><h2>📑 建立 Google Sheets 備份副本</h2><p class="muted">在系統管理者的 Google Drive「TravelSplitter_備份」資料夾建立此旅程的試算表副本（不含金鑰與邀請碼）。</p><button class="btn" data-act="sheet-backup">建立備份副本</button></div>
+  <div class="card"><h2>📜 操作紀錄</h2><button class="btn g" data-act="show-audit">查看最近 200 筆</button><div id="audit"></div></div>` : '<div class="card muted">備份與還原功能僅限管理者使用。</div>'}
+  <div class="card"><h2>🧪 建立測試旅程</h2><p class="muted">自動建立「【測試】日本東京五日自由行」（A、B、C、D 與 5 筆範例消費），獨立於正式旅程，不會覆蓋任何資料。需要「建立旅程密碼」。</p><div class="row"><input id="d-pass" type="password" placeholder="建立旅程密碼" style="flex:1"><button class="btn o" data-act="seed">建立測試旅程</button></div></div>`;
+}
+function exportModal(obj, name) {
+  const txt = JSON.stringify(obj, null, 2);
+  S.exportText = txt; S.exportName = name;
+  modal(`<h2>備份已產生</h2><p>共 ${(txt.length / 1024).toFixed(0)} KB。請點「下載檔案」；若瀏覽器阻擋下載，請用「複製內容」後貼到記事本存檔。</p><div class="row"><button class="btn" data-act="dl">下載檔案</button><button class="btn g" data-act="copy-export">複製內容</button><button class="btn g" data-act="close">關閉</button></div>`);
+}
+function download(name, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: 'application/json'})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+
+function vHelp() {
+  return `<div class="card help"><h2>📖 使用教學</h2>
+  <h3>1. 如何建立旅程</h3><ol><li>開啟網址 → 「建立旅程」分頁。</li><li>輸入「建立旅程密碼」（向系統部署者索取）、旅程名稱、日期、結算幣別（預設 TWD）與你的暱稱。</li><li>按「建立旅程」，<b>務必保存系統顯示的個人金鑰</b>。你會成為管理者。</li></ol>
+  <h3>2. 如何邀請旅伴</h3><ol><li>「成員管理」→ 邀請旅伴 → 選有效天數 → 「產生邀請碼」。</li><li>複製邀請碼或分享連結傳給旅伴（LINE 即可）。邀請碼可隨時取消。</li></ol>
+  <h3>3. 如何加入旅程</h3><ol><li>點邀請連結（或開網址 →「用邀請碼加入」輸入邀請碼）→ 查詢。</li><li>若管理者已建立你的名字，選「我是這位」；否則輸入暱稱建立新成員。</li><li>保存個人金鑰。換手機時用「個人金鑰登入」。</li></ol>
+  <h3>4. 如何新增成員</h3><ol><li>管理者在「成員管理」輸入名字 → 新增。每趟最多 8 位啟用成員。</li><li>已有帳務的成員只能「停用」，歷史帳目會保留。</li></ol>
+  <h3>5. 如何新增消費</h3><ol><li>「新增消費」填名稱、類別、日期時間、金額、幣別、付款人。</li><li>選分帳方式與分攤成員，可上傳收據照片，按「儲存消費」。</li><li>一般成員新增消費時付款人只能是自己；所有成員都能在「消費紀錄」編輯消費（含付款人），每次修改都會記入操作紀錄；刪除由管理者處理。</li></ol>
+  <h3>6. 如何設定分帳方式</h3><ul><li><b>A 平均分攤</b>：所有啟用成員平分。</li><li><b>B 指定人員</b>：勾選的人平分。</li><li><b>C 自訂金額</b>：逐人輸入金額，合計必須等於消費金額。</li><li><b>D 個人消費</b>：只由付款人負擔，不分攤。</li></ul><p>無法整除時，系統用「最大餘數法」把零頭分給個別成員，總和永遠精確等於消費金額。</p>
+  <h3>7. 如何輸入外幣匯率</h3><p>匯率 = 1 單位消費幣別等於多少結算幣別。例：10,000 JPY、匯率 0.22 → 2,200 TWD。匯率由你手動輸入，系統不會連網查匯率。</p>
+  <h3>8. 如何查看結算</h3><p>「結算中心」顯示每個人實際付款、應負擔與差額，並自動算出最少筆數的轉帳方案。</p>
+  <h3>9. 如何標記已付款</h3><p>轉帳完成後，付款人（或管理者）在轉帳方案按「標記已付款」。若之後有人修改帳務，已付款紀錄會保留並計入，並要求管理者確認新方案。</p>
+  <h3>10. 如何查看統計</h3><p>「統計報表」有類別圓餅圖、每日趨勢折線圖、成員付款比較與個人統計，資料異動後自動更新。</p>
+  <h3>11. 如何備份及還原</h3><p>「雲端與備份」：管理者可匯出 JSON、匯入還原（會先檢查並顯示摘要，確認後才建立新旅程）、建立 Google Sheets 備份副本。</p></div>`;
+}
+
+// ───── 事件 ─────
+function onInput(ev) {
+  const t = ev.target;
+  if (t.dataset && t.dataset.flt !== undefined) { S.filters[t.dataset.flt] = t.value; if (ev.type === 'change' || t.tagName === 'SELECT' || t.type === 'date') { render(); } else { clearTimeout(S.ft); S.ft = setTimeout(() => { const pos = t.selectionStart; render(); const n = $('[data-flt="q"]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }, 350); } return; }
+  if (t.dataset && t.dataset.statM !== undefined) { S.statsMember = t.value; render(); return; }
+  if (t.id === 'g-cur') { $('#g-curc').style.display = t.value === '_' ? '' : 'none'; return; }
+  if (t.name === 'f-split') { S.form.split = t.value; renderParts(); updatePreview(); return; }
+  if (t.dataset && t.dataset.part) { S.form.checked[t.dataset.part] = t.checked; updatePreview(); return; }
+  if (t.dataset && t.dataset.cust) { S.form.custom[t.dataset.cust] = t.value; updatePreview(); return; }
+  if (t.id === 'f-file') { handleFile(t); return; }
+  if (['f-cur', 'f-curc', 'f-amount', 'f-rate', 'f-payer'].includes(t.id)) { updateRateBox(); updatePreview(); }
+  if (t.id === 'i-file') { const r = new FileReader(); r.onload = () => { $('#i-text').value = r.result; }; if (t.files[0]) r.readAsText(t.files[0]); }
+}
+async function handleFile(t) {
+  const f = t.files[0]; if (!f) return; $('#f-rc').textContent = '壓縮中…';
+  try { const d = await compressImage(f); S.form.receipt = {action: 'set', dataUrl: d, fileName: f.name.slice(0, 60)}; $('#f-rc').innerHTML = `<img class="thumb" src="${d}" alt="預覽"> 已選擇新收據（約 ${(d.length * 0.75 / 1024).toFixed(0)} KB）`; }
+  catch (e) { t.value = ''; $('#f-rc').textContent = ''; toast(e.message || '圖片處理失敗', 'err'); }
+}
+function seedDemo(el, pass) {
+  return run(el, async () => {
+    const r = await call('seedDemo', {passcode: pass, requestId: newRid()});
+    Object.keys(r.keys).forEach(n => addSession({token: r.keys[n], tripId: r.tripId, tripName: '【測試】日本東京五日自由行', memberName: n}));
+    S.filters = {q:'',from:'',to:'',cat:'',member:'',payer:'',cur:''}; S.form = null; S.editing = null; S.rcache = {};
+    await enter(r.keys.A);
+    modal(`<h2>🧪 測試旅程已建立，已用成員 A 的身分進入</h2><p>四位成員的金鑰如下（可在「個人金鑰登入」用來模擬不同裝置）：</p>${Object.keys(r.keys).map(n => `<p><b>${n}</b></p><div class="key">${esc(r.keys[n])}</div>`).join('')}<button class="btn" data-act="close">關閉</button>`);
+  });
+}
+const ACT = {
+  close: () => closeModal(),
+  'ask-yes': () => { closeModal(); const r = S.askRes; S.askRes = null; if (r) r(true); },
+  'ask-no': () => { closeModal(); const r = S.askRes; S.askRes = null; if (r) r(false); },
+  nav: el => go(el.dataset.v),
+  gate: el => { S.gate = el.dataset.g; render(); },
+  copy: el => copyText(el.dataset.v),
+  'sync-now': el => run(el, async () => { setSync('syncing'); await loadSnap(); softRender(); setSync('ok'); toast('已同步', 'ok'); }),
+  switch: () => modal(`<h2>切換旅程</h2>${S.sessions.map(s => `<div class="item row sb"><span>✈️ <b>${esc(s.tripName)}</b> <span class="muted">（${esc(s.memberName)}）</span></span><span><button class="btn s" data-act="use-session" data-t="${esc(s.token)}">進入</button></span></div>`).join('')}<div class="row" style="margin-top:12px"><button class="btn m" data-act="new-trip">建立／加入其他旅程</button><button class="btn g" data-act="close">關閉</button></div>`),
+  'new-trip': () => { closeModal(); S.token = null; S.snap = null; S.gate = 'create'; render(); },
+  'use-session': el => run(el, async () => { closeModal(); S.filters = {q:'',from:'',to:'',cat:'',member:'',payer:'',cur:''}; S.form = null; S.rcache = {}; await enter(el.dataset.t); }),
+  'rm-session': el => { dropSession(el.dataset.t); render(); },
+  'create-trip': el => run(el, async () => {
+    const c = $('#g-cur').value === '_' ? $('#g-curc').value.trim().toUpperCase() : $('#g-cur').value; S.rid = S.rid || newRid();
+    const r = await call('createTrip', {passcode: $('#g-pass').value, memberName: $('#g-me').value, requestId: S.rid, trip: {tripName: $('#g-name').value, destination: $('#g-dest').value, startDate: $('#g-start').value, endDate: $('#g-end').value, baseCurrency: c, description: $('#g-desc').value}});
+    S.rid = null; await enter(r.token); keyModal(r.token, '旅程已建立，你是這趟旅程的管理者。');
+  }),
+  lookup: el => run(el, async () => {
+    const code = $('#j-code').value, r = await call('lookupInvite', {code});
+    $('#j-step').innerHTML = `<div class="banner m" style="margin-top:10px">✈️ <b>${esc(r.tripName)}</b> ${esc(r.destination)}</div>${r.unclaimed.length ? `<label>我是已建立的成員：</label>${r.unclaimed.map(m => `<button class="btn g" style="margin:3px" data-act="join" data-claim="${m.memberId}">我是 ${esc(m.memberName)}</button>`).join('')}` : ''}<label>${r.unclaimed.length ? '或建立新成員：' : '輸入你的暱稱：'}</label><div class="row"><input id="j-new" maxlength="20" style="flex:1" placeholder="暱稱"><button class="btn m" data-act="join">加入旅程</button></div>`;
+  }),
+  join: el => run(el, async () => {
+    S.rid = S.rid || newRid();
+    const r = await call('join', {code: $('#j-code').value, claimMemberId: el.dataset.claim || '', newName: ($('#j-new') || {}).value || '', requestId: S.rid});
+    S.rid = null; await enter(r.token); keyModal(r.token, `歡迎加入「${r.tripName}」！`);
+  }),
+  'key-login': el => run(el, async () => { await enter($('#k-key').value.trim()); toast('登入成功', 'ok'); }),
+  'edit-trip': () => { const t = S.snap.trip; modal(`<h2>編輯旅程</h2><label>旅程名稱</label><input id="e-name" value="${esc(t.tripName)}" maxlength="40"><label>目的地</label><input id="e-dest" value="${esc(t.destination)}" maxlength="40"><div class="f2"><div><label>出發日期</label><input id="e-start" type="date" value="${esc(t.startDate)}"></div><div><label>回程日期</label><input id="e-end" type="date" value="${esc(t.endDate)}"></div></div><label>說明</label><input id="e-desc" value="${esc(t.description)}" maxlength="200"><p class="muted">結算幣別（${esc(t.baseCurrency)}）在有消費後無法更改。</p><div class="row"><button class="btn m" data-act="save-trip">儲存</button><button class="btn g" data-act="close">取消</button></div>`); },
+  'save-trip': el => run(el, async () => { await call('updateTrip', tk({trip: {tripName: $('#e-name').value, destination: $('#e-dest').value, startDate: $('#e-start').value, endDate: $('#e-end').value, description: $('#e-desc').value}})); closeModal(); await loadSnap(); render(); toast('已更新旅程', 'ok'); }),
+  archive: async el => { const a = S.snap.trip.status !== 'archived'; if (!await ask(a ? '封存後旅程變成唯讀，確定嗎？' : '確定取消封存？')) return; run(el, async () => { const t = S.snap.trip; await call('updateTrip', tk({trip: {tripName: t.tripName, destination: t.destination, startDate: t.startDate, endDate: t.endDate, description: t.description, status: a ? 'archived' : 'active'}})); await loadSnap(); render(); }); },
+  'add-member': el => run(el, async () => { await call('addMember', tk({name: $('#nm-name').value, role: $('#nm-role').value, requestId: newRid()})); await loadSnap(); render(); toast('已新增成員', 'ok'); }),
+  'edit-member': el => { const m = mem(el.dataset.id); modal(`<h2>編輯成員</h2><label>名稱</label><input id="em-name" value="${esc(m.memberName)}" maxlength="20"><label>顏色</label><input id="em-color" type="color" value="${esc(m.color)}"><label>角色</label><select id="em-role"><option value="member" ${m.role === 'member' ? 'selected' : ''}>一般成員</option><option value="admin" ${m.role === 'admin' ? 'selected' : ''}>管理者</option></select><div class="row" style="margin-top:12px"><button class="btn m" data-act="save-member" data-id="${m.memberId}">儲存</button><button class="btn g" data-act="close">取消</button></div>`); },
+  'save-member': el => run(el, async () => { await call('updateMember', tk({memberId: el.dataset.id, name: $('#em-name').value, color: $('#em-color').value, role: $('#em-role').value})); closeModal(); await loadSnap(); render(); toast('已更新', 'ok'); }),
+  'toggle-member': async el => { const m = mem(el.dataset.id), off = m.status === 'active'; const b = bal(m.memberId); if (off && !await ask(`停用 ${m.memberName}？${b.adj ? '\n注意：此成員目前還有未結清款項。' : ''}\n歷史帳目會保留，但該成員將無法登入。`)) return; run(el, async () => { await call('updateMember', tk({memberId: m.memberId, status: off ? 'inactive' : 'active'})); await loadSnap(); render(); }); },
+  'reset-key': async el => { const m = mem(el.dataset.id); if (!await ask(`為 ${m.memberName} 產生新的個人金鑰？舊金鑰會立即失效。`)) return; run(el, async () => { const r = await call('resetKey', tk({memberId: m.memberId, requestId: newRid()})); await loadSnap(); keyModal(r.token, `這是「${r.memberName}」的新金鑰，請私下傳給本人。`); }); },
+  'create-invite': el => run(el, async () => {
+    const r = await call('createInvite', tk({days: $('#inv-days').value, role: $('#inv-role').value, requestId: newRid()})), link = (S.info.webAppUrl || '') + '?join=' + r.code;
+    modal(`<h2>🎟️ 邀請碼已建立</h2><div class="key" style="font-size:24px;text-align:center">${r.code.slice(0, 4)}-${r.code.slice(4)}</div><p>有效至 ${esc(r.expiresAt.slice(0, 16).replace('T', ' '))}。<b>此邀請碼只顯示這一次</b>。</p><label>分享連結</label><div class="key">${esc(link)}</div><div class="row" style="margin-top:10px"><button class="btn" data-act="copy" data-v="${esc(r.code)}">複製邀請碼</button><button class="btn m" data-act="copy" data-v="${esc(link)}">複製分享連結</button><button class="btn g" data-act="close">關閉</button></div>`);
+    loadInvites();
+  }),
+  'revoke-invite': async el => { if (await ask('確定取消這個邀請碼？')) run(el, async () => { await call('revokeInvite', tk({invitationId: el.dataset.id})); loadInvites(); toast('已取消', 'ok'); }); },
+  'save-expense': el => saveExpense(el),
+  'cancel-edit': () => { S.editing = null; S.form = null; go('list'); },
+  'rm-receipt': el => { S.form.receipt = {action: 'remove'}; $('#f-rc').textContent = '儲存後將刪除目前收據'; el.remove(); },
+  'edit-exp': el => { S.editing = S.snap.expenses.find(e => e.expenseId === el.dataset.id); S.form = null; S.rid = null; go('add'); },
+  'del-exp': async el => { const e = S.snap.expenses.find(x => x.expenseId === el.dataset.id); if (await ask(`刪除「${e.title}」？\n刪除後會重新計算結算，並留下操作紀錄。`)) run(el, async () => { await call('deleteExpense', tk({expenseId: e.expenseId, version: e.version, requestId: newRid()})); await loadSnap(); render(); toast('已刪除', 'ok'); }); },
+  'reload-conflict': el => run(el, async () => { closeModal(); await loadSnap(); const l = S.conflict && S.snap.expenses.find(e => e.expenseId === S.conflict.expenseId); S.editing = l || null; S.form = null; S.rid = null; if (!l) toast('這筆消費已不存在', 'err'); go(l ? 'add' : 'list'); toast('已載入最新資料，請確認後再修改'); }),
+  'clear-flt': () => { S.filters = {q:'',from:'',to:'',cat:'',member:'',payer:'',cur:''}; render(); },
+  'view-receipt': el => run(null, async () => { const id = el.dataset.id; if (!S.rcache[id]) S.rcache[id] = (await call('getReceipt', tk({receiptId: id}))).dataUrl; modal(`<img src="${S.rcache[id]}" style="width:100%;border-radius:12px" alt="收據"><p><button class="btn g" data-act="close">關閉</button></p>`); }),
+  'mark-paid': async el => { if (!await ask('確認這筆轉帳已經完成？')) return; run(el, async () => { await call('markPaid', tk({fromId: el.dataset.f, toId: el.dataset.t, amount: String(el.dataset.a), requestId: newRid()})); await loadSnap(); render(); toast('已標記為已付款', 'ok'); }); },
+  'void-pay': async el => { if (await ask('取消這筆付款紀錄？')) run(el, async () => { await call('voidPayment', tk({settlementId: el.dataset.id, requestId: newRid()})); await loadSnap(); render(); }); },
+  'ack-review': el => run(el, async () => { await call('ackReview', tk({requestId: newRid()})); await loadSnap(); render(); toast('已確認新方案', 'ok'); }),
+  'export-one': el => run(el, async () => { const o = await call('exportTrip', tk({includeImages: $('#b-img').checked})); exportModal(o, S.snap.trip.tripName + '_備份.json'); }),
+  'export-all': el => run(el, async () => {
+    const all = {app: 'TravelSplitter', schemaVersion: 1, exportedAt: new Date().toISOString(), trips: []}; let skip = 0;
+    for (const s of S.sessions) { try { const o = await call('exportTrip', {token: s.token, includeImages: $('#b-img').checked}); all.trips.push(...o.trips); } catch (e) { skip++; } }
+    exportModal(all, 'TravelSplitter_全部旅程備份.json'); if (skip) toast(`有 ${skip} 趟旅程不是管理者或登入失效，已略過`);
+  }),
+  dl: () => download(S.exportName, S.exportText),
+  'copy-export': () => copyText(S.exportText),
+  'import-check': el => run(el, async () => {
+    const json = $('#i-text').value, pass = $('#i-pass').value; if (!json.trim()) return toast('請先選擇或貼上備份檔', 'err');
+    const r = await call('previewImport', {json, passcode: pass}); S.imp = {json, pass, r};
+    const sums = r.summaries.map((s, i) => `<div class="item"><b>${esc(s.tripName)}</b>（${esc(s.baseCurrency)}）：${s.members.length} 位成員、${s.activeExpenses} 筆消費、${s.payments} 筆付款、${s.receiptImages} 張收據圖片<br><label>你是這趟旅程中的哪一位？</label><select data-claim-i="${i}">${s.members.filter(m => m.status === 'active').map(m => `<option value="${esc(m.memberId)}">${esc(m.memberName)}</option>`).join('')}</select></div>`).join('');
+    $('#i-result').innerHTML = (r.issues.length ? `<div class="banner r"><b>檢查未通過：</b><ul>${r.issues.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '<div class="banner m">✅ 格式、版本、ID 與帳務加總檢查通過</div>') + (r.warnings.length ? `<div class="banner"><ul>${r.warnings.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '') + sums + (r.ok ? '<p><button class="btn o" data-act="import-commit">確認匯入（建立新旅程）</button></p>' : '');
+  }),
+  'import-commit': async el => { if (!await ask('確定匯入？將建立新的旅程，不會覆蓋現有資料。')) return; run(el, async () => {
+    const claims = $$('[data-claim-i]').map(s => s.value); S.rid = S.rid || newRid();
+    const r = await call('commitImport', {json: S.imp.json, passcode: S.imp.pass, claims, requestId: S.rid}); S.rid = null;
+    r.imported.forEach(x => { const id = x.token.split('.')[0]; addSession({token: x.token, tripId: '', tripName: x.tripName + '（還原）', memberName: '管理者'}); });
+    modal(`<h2>✅ 還原完成</h2><p>已建立新旅程，請保存各旅程的個人金鑰：</p>${r.imported.map(x => `<p><b>${esc(x.tripName)}</b></p><div class="key">${esc(x.token)}</div>`).join('')}<p class="muted">其他成員需請管理者在「成員管理」產生金鑰或發邀請碼。</p><button class="btn" data-act="close">關閉</button>`);
+    $('#i-result').innerHTML = '';
+  }); },
+  'sheet-backup': el => run(el, async () => { const r = await call('backupSheet', tk()); toast('已建立備份：' + r.name, 'ok'); }),
+  'show-audit': el => run(el, async () => { const l = await call('listAudit', tk()); $('#audit').innerHTML = '<div class="scroll"><table>' + l.map(x => `<tr><td>${esc(x.createdAt.slice(5, 16).replace('T', ' '))}</td><td>${esc(x.operator)}</td><td>${esc(x.action)}</td><td>${esc(x.detail)}</td></tr>`).join('') + '</table></div>'; }),
+  seed: el => seedDemo(el, $('#d-pass').value),
+  'seed-gate': el => seedDemo(el, $('#g-dpass').value)
+};
+function onClick(ev) {
+  const t = ev.target.closest('[data-act]'); if (!t) { if (ev.target.id === 'modal') closeModal(); return; }
+  const f = ACT[t.dataset.act]; if (f) { try { Promise.resolve(f(t, ev)).catch(handleErr); } catch (e) { handleErr(e); } }
+}
+boot();
+</script>
+</body>
+</html>
